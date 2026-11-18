@@ -1,0 +1,9 @@
+diff --git a/Engine/Source/Runtime/Core/Public/Internationalization/TextLocalizationManager.h b/Engine/Source/Runtime/Core/Public/Internationalization/TextLocalizationManager.h
+--- a/Engine/Source/Runtime/Core/Public/Internationalization/TextLocalizationManager.h
++++ b/Engine/Source/Runtime/Core/Public/Internationalization/TextLocalizationManager.h
+@@ -417,4 +417,5 @@ private:
+ 
+ 	/** The language that we last loaded localization data for. */
+ 	FString LocalizedLanguageName;
++	bool bIsEnglish; // [ARK] (ARK's inline IsEnglish() is not exported and left out)
+ };

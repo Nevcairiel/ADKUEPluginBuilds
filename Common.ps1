@@ -18,7 +18,8 @@ $EngineRoot  = if ($env:ARK_UE_ROOT) { $env:ARK_UE_ROOT } else { 'D:\ASA\UE_5.8'
 $DevkitRoot  = if ($env:ARK_DEVKIT_ROOT) { $env:ARK_DEVKIT_ROOT } else { 'D:\ASA\ARKDevkitBeta' } # ARK Devkit (read only)
 $SdkRoot     = if ($env:ARK_SDK_ROOT) { $env:ARK_SDK_ROOT } else { Join-Path $BuildDir 'SDK' }     # generated ARK SDK (shared)
 $PdbCacheDir = if ($env:ARK_PDB_CACHE) { $env:ARK_PDB_CACHE } else { Join-Path $SharedIntDir 'PdbCache' }  # PDB text dumps (~12 GB)
-# The exact toolchain the devkit was built with (from its PDBs: compiler 19.50.35739). Never the newest one installed:
+# The toolchain the devkit was built with (from its PDBs: compiler 19.50.35739; a Visual Studio update on 2026-11-14
+# replaced it in this toolset folder with 19.50.35740, which cannot be rolled back). Never the newest one installed:
 # Find-Msvc stops if these are missing. Update them when a devkit update changes its compiler (EXTENDING.md 2.10).
 $MsvcToolset  = if ($env:ARK_MSVC_VERSION) { $env:ARK_MSVC_VERSION } else { '14.50.35717' }
 $WinSdkKit    = if ($env:ARK_WINSDK_VERSION) { $env:ARK_WINSDK_VERSION } else { '10.0.22621.0' }

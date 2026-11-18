@@ -188,6 +188,8 @@ $defs += @(
     '// --- ARK Devkit build environment (recovered from the devkit binaries, see the README.md of the build root) ---',
     '// The devkit is built without the Low Level Memory tracker: FLowLevelMemTracker/FLLMScope are not exported.',
     '#define LLM_ENABLED_IN_CONFIG 0',
+    '// The devkit is built without the CSV profiler: FCsvProfiler is not exported, CSV_PROFILER_STATS members are missing.',
+    '#define CSV_PROFILER 0',
     '#define WITH_DEV_MODS 0'
 )
 Set-Content "$configDir\Definitions.h" $defs
@@ -197,9 +199,10 @@ $manifestPath = Join-Path $hostDir "Intermediate\Build\Win64\$targetName\$target
 $manifest = Get-Content $manifestPath -Raw | ConvertFrom-Json
 $byName = @{}; foreach ($m in $manifest.Modules) { $byName[$m.Name] = $m }
 $closure = [Collections.Generic.HashSet[string]]::new(); $queue = [Collections.Generic.Queue[string]]::new(); $queue.Enqueue($ModuleName)
-# A module without reflected types has no manifest entry: start from the modules whose UHT output it includes.
+# A module without reflected types has no manifest entry: start from the modules whose UHT output it includes
+# (engine modules and engine plugin modules, e.g. ../Plugins/Runtime/ModelViewViewModel/Intermediate/...).
 $hasUht = $byName.ContainsKey($ModuleName)
-if (-not $hasUht) { foreach ($l in $shared) { if ($l -match '^/I "\.\./Intermediate/Build/Win64/UnrealEditor/Inc/(\w+)/UHT"$' -and $byName.ContainsKey($Matches[1])) { $queue.Enqueue($Matches[1]) } } }
+if (-not $hasUht) { foreach ($l in $shared) { if ($l -match '^/I "\.\./(?:[^"]*/)?Intermediate/Build/Win64/UnrealEditor/Inc/(\w+)/UHT"$' -and $byName.ContainsKey($Matches[1])) { $queue.Enqueue($Matches[1]) } } }
 while ($queue.Count) { $n = $queue.Dequeue(); if (-not $closure.Add($n)) { continue }; foreach ($d in $byName[$n].ModuleDependencies) { if ($byName.ContainsKey($d)) { $queue.Enqueue($d) } } }
 foreach ($m in $ModuleNames) { [void]$closure.Remove($m) }   # the plugin's own modules are UHT'd by Invoke-Uht.ps1 <Plugin>
 $rootPrefix = $EngineRoot.TrimEnd('\') + '\'

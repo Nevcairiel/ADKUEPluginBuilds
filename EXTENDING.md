@@ -61,7 +61,7 @@ plugin only uses them through header-inline code guarded by `IsAvailable()`-styl
 cannot work in the devkit at all.
 
 Also check the plugin's `Build\Config\Definitions.h` contains the ARK block at the end (`LLM_ENABLED_IN_CONFIG 0`,
-retargeted `UBT_MODULE_MANIFEST` etc.; the capture script adds it).
+`CSV_PROFILER 0`, retargeted `UBT_MODULE_MANIFEST` etc.; the capture script adds it).
 
 Two module variants are handled automatically (both first seen with GitSourceControl):
 
@@ -207,6 +207,8 @@ An update changes the BuildId of every module, so all plugins must be rebuilt ev
 0. Check the devkit's compiler: `llvm-pdbutil dump --symbols --modi=0 <devkit>.pdb` shows it in `S_COMPILE3`, and
    `llvm-pdbutil dump --ids` the toolset path. If it changed, install it and update `$MsvcToolset` and `$WinSdkKit` in
    `Common.ps1`. The build deliberately ignores newer installed versions: the comparison in 4.4 needs the same compiler.
+   Visual Studio updates can replace the compiler inside a toolset folder (2026-11-14: 19.50.35739 became 19.50.35740,
+   no rollback); the build pins only the folder, so check `cl.exe`'s file version when the comparison suddenly worsens.
 1. Save `SDK\Lib\*.def` (the old export tables) before anything else; diff them afterwards to see which exports
    ARK removed or added. Removed ones are signature changes.
 2. `.\Tools\New-ArkClassHeaders.ps1` regenerates `ArkHeaders\`; `git diff` shows ARK's vtable changes.
@@ -244,6 +246,8 @@ Currently the engine is 5.8.4 and the devkit 5.8.3. Undone by patches: `Version.
 
 * Target `ShooterGameEditor`, modular, Development editor, MSVC 14.50, same compiler flags as stock UBT.
 * `LLM_ENABLED_IN_CONFIG=0` (the devkit exports no LLM symbols; without it every `operator new` fails to link).
+* `CSV_PROFILER=0` (the devkit exports no `FCsvProfiler` and lacks the `CSV_PROFILER_STATS` members; first needed by
+  ue_mcp_bridge 1.4.14, whose CSV profiling commands would not link).
 * UHT output needs the `EPropertyFlags` remap (`Tools\Update-GeneratedCode.ps1`); all other reflection flag enums
   are unchanged.
 * UE 5.8 modules register through a static `FModuleInitializerEntry`; there is no `InitializeModule` export.
@@ -335,7 +339,10 @@ the same instructions from the same source, so a match confirms the wording, not
 tries. `return SomeBaseClass && ...` matched its shape, and removing `UE_ASSUME(ThisClass)` as well removed 94 of the
 remaining differences.
 
-Known differences that remain for BlueprintAssist (33 of 16,329 compared functions, 2026-11-12):
+Known differences that remain for BlueprintAssist (169 of 16,329 compared functions, 2026-11-18). With the devkit's
+exact compiler 19.50.35739 it was 33 (2026-11-12). Compiler 19.50.35740 adds 136 with the same sources and headers
+(20 differ only in register names, the rest by a few instructions); the 33 are among the 169, and `CSV_PROFILER` 0 or
+1 gives the same 169. A new entry beyond these 169 still points at an inline change. The 33:
 * `FBACommandsImpl::RegisterCommands`: ARK edited `BlueprintAssistCommands.cpp`, the only plugin source that differs.
 * `StaticStruct`, `__DefaultConstructor` and `__VTableCtorCaller` of its reflected types are inlined differently.
 * `FArguments` constructors: the documented initializers of members the devkit leaves uninitialized.

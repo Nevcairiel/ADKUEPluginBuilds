@@ -4,7 +4,7 @@ Builds Unreal Engine editor plugins for the ARK: Survival Ascended Devkit
 (Unreal Engine 5.8.3 licensee build, BuildId `e04993f3-df95-45c3-a80f-51a8f54516ef`)
 from unmodified plugin sources, with plain MSVC and without the devkit's engine sources. Plugins built with it so far:
 BlueprintAssist, AutoSizeComments, GitSourceControl (Epic's Git plugin, which the devkit ships without binaries),
-ElectronicNodes, ue_mcp_bridge (1.4.12, three modules), and the UE 5.8 engine plugins ToolsetRegistry, EditorToolset,
+ElectronicNodes, ue_mcp_bridge (1.4.14, four modules), and the UE 5.8 engine plugins ToolsetRegistry, EditorToolset,
 NiagaraToolsets, UMGToolSet, SlateInspectorToolset and AnimationAssistantToolset (with JsonUtilitiesEditor, an engine
 module the devkit lacks).
 
@@ -77,7 +77,7 @@ tools get the paths from `Common.ps1` through environment variables (`Initialize
 | Vanilla UE 5.8 (source headers + prebuilt UnrealBuildTool, used as reference and for UHT) | `D:\ASA\UE_5.8` | `ARK_UE_ROOT` |
 | ARK Devkit (read only, never modified) | `D:\ASA\ARKDevkitBeta` | `ARK_DEVKIT_ROOT` |
 | Generated SDK / PDB dump cache | `<root>\SDK` / `<root>\Intermediate\PdbCache` | `ARK_SDK_ROOT` / `ARK_PDB_CACHE` |
-| Visual Studio with the devkit's exact compiler: MSVC toolset 14.50.35717 (compiler 19.50.35739, x64) and Windows SDK 10.0.22621.0. Other installed versions are ignored, and the build stops if these are missing | Visual Studio via `vswhere` (newest install), versions pinned in `Common.ps1` | `ARK_MSVC_VERSION`, `ARK_WINSDK_VERSION` |
+| Visual Studio with the devkit's exact compiler: MSVC toolset 14.50.35717 (the devkit used compiler 19.50.35739; since a Visual Studio update the folder holds 19.50.35740, x64) and Windows SDK 10.0.22621.0. Other installed versions are ignored, and the build stops if these are missing | Visual Studio via `vswhere` (newest install), versions pinned in `Common.ps1` | `ARK_MSVC_VERSION`, `ARK_WINSDK_VERSION` |
 | `llvm-pdbutil` (VS component *C++ Clang tools for Windows*) | VS installation, else `PATH` | `ARK_LLVM_PDBUTIL` |
 | Git for Windows (`git apply` for the header patches, bash for some tools) | `git`/`bash` on `PATH`, else `%ProgramFiles%\Git` | `ARK_BASH` |
 | .NET SDK 9 (builds `Tools\PdbLayout` on first use) | on `PATH` | |
@@ -137,7 +137,7 @@ with its own copy of that function. The devkit's version was checked against van
 so the replacement loses no ARK behaviour.
 
 ue_mcp_bridge has no stub either: copy `Plugins\ue_mcp_bridge\Build\Output\UE_MCP_Bridge` (DLLs of
-`UE_MCP_BridgeStatus`, `UE_MCP_BridgeRuntime` and `UE_MCP_Bridge`) to `<Devkit>\Engine\Plugins\Marketplace\UE_MCP_Bridge` and enable it with `-EnablePlugins=UE_MCP_Bridge`.
+`UE_MCP_BridgeStatus`, `UE_MCP_BridgeRuntime`, `UE_MCP_Bridge` and `UE_MCP_BridgeMVVM`) to `<Devkit>\Engine\Plugins\Marketplace\UE_MCP_Bridge` and enable it with `-EnablePlugins=UE_MCP_Bridge`.
 Differences from the upstream plugin, all in `Build\SourcePatches` and `Build\DefinitionOverrides.txt`:
 
 * The devkit ships the Fab plugin without binaries: the bridge is built with `WITH_FAB_PLUGIN=0` and uses its
@@ -145,6 +145,10 @@ Differences from the upstream plugin, all in `Build\SourcePatches` and `Build\De
 * ARK removed the `ECC_Camera` collision channel (see `FCollisionResponseContainer` in `Apply-ManualArkEdits.sh`);
   the collision query test uses `ECC_Visibility` instead.
 * ARK replaced `UInstancedStaticMeshComponent::RemoveInstance(int32)`; the bridge calls `RemoveInstances({ Index })`.
+
+Not differences, but worth knowing: the devkit is built without the CSV profiler (`CSV_PROFILER=0` for all plugins),
+so the bridge's CSV profiling commands report that the profiler is compiled out. `UE_MCP_BridgeMVVM` (widget
+viewmodel commands) links the devkit's UMG Viewmodel plugin and is only loaded once that plugin is enabled.
 
 ToolsetRegistry and the toolsets (EditorToolset, NiagaraToolsets, UMGToolSet, SlateInspectorToolset,
 AnimationAssistantToolset) are UE 5.8 engine plugins (unmodified sources). The devkit has stubs without binaries of all
@@ -213,7 +217,8 @@ devkit binaries:
 
 1. **Build environment** – `LF_BUILDINFO` records in the PDBs give the compiler and flags (identical to stock
    UBT). The devkit exports no `FLowLevelMemTracker`/`FLLMScope` symbols: it is built with
-   `LLM_ENABLED_IN_CONFIG=0` (added to each plugin's `Build\Config\Definitions.h` by the capture script).
+   `LLM_ENABLED_IN_CONFIG=0`. Nor does it export `FCsvProfiler`: it is built with `CSV_PROFILER=0`. Both are added to
+   each plugin's `Build\Config\Definitions.h` by the capture script.
 2. **Signatures** – linking the vanilla-compiled plugin against import libraries generated from the devkit export
    tables lists every function whose signature differs (e.g. `FTimerManager::InternalSetTimerForNextTick` has an
    extra `bool bDoLoop`; `SButton::Press/Release` are public; `UObjectBaseUtility::MarkPackageDirty` has an extra

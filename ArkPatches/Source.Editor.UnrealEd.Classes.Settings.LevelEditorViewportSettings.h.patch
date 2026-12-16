@@ -1,0 +1,11 @@
+diff --git a/Engine/Source/Editor/UnrealEd/Classes/Settings/LevelEditorViewportSettings.h b/Engine/Source/Editor/UnrealEd/Classes/Settings/LevelEditorViewportSettings.h
+--- a/Engine/Source/Editor/UnrealEd/Classes/Settings/LevelEditorViewportSettings.h
++++ b/Engine/Source/Editor/UnrealEd/Classes/Settings/LevelEditorViewportSettings.h
+@@ -293,6 +293,7 @@ struct FSnapToSurfaceSettings
+ 	/** Whether objects should match the rotation of the surfaces they snap to */
+ 	UPROPERTY(config)
+ 	bool bSnapRotation;
++	bool bSnapAsGroup = false; // [ARK]
+ };
+ 
+ USTRUCT()

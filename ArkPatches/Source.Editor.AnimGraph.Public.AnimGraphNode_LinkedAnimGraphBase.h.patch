@@ -1,0 +1,12 @@
+diff --git a/Engine/Source/Editor/AnimGraph/Public/AnimGraphNode_LinkedAnimGraphBase.h b/Engine/Source/Editor/AnimGraph/Public/AnimGraphNode_LinkedAnimGraphBase.h
+--- a/Engine/Source/Editor/AnimGraph/Public/AnimGraphNode_LinkedAnimGraphBase.h
++++ b/Engine/Source/Editor/AnimGraph/Public/AnimGraphNode_LinkedAnimGraphBase.h
+@@ -61,7 +61,7 @@ protected:
+ 	friend class UAnimBlueprintExtension_LinkedAnimGraph;
+ 
+ 	// Called pre-compilation to allocate pose links
+-	void AllocatePoseLinks();
++	virtual void AllocatePoseLinks(); // [ARK]
+ 
+ 	// Finds out whether there is a loop in the graph formed by linked instances from this node
+ 	bool HasInstanceLoop();

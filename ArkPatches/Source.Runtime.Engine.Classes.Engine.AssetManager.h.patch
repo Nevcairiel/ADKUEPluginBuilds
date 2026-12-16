@@ -1,0 +1,11 @@
+diff --git a/Engine/Source/Runtime/Engine/Classes/Engine/AssetManager.h b/Engine/Source/Runtime/Engine/Classes/Engine/AssetManager.h
+--- a/Engine/Source/Runtime/Engine/Classes/Engine/AssetManager.h
++++ b/Engine/Source/Runtime/Engine/Classes/Engine/AssetManager.h
+@@ -1303,6 +1303,7 @@ private:
+ 
+ 	mutable IAssetRegistry* CachedAssetRegistry;
+ 	mutable const UAssetManagerSettings* CachedSettings;
++	FString PrimalCookIniPlatformName; // [ARK]
+ 
+ 	friend FCompiledAssetManagerSearchRules;
+ };

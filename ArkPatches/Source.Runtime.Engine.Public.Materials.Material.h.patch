@@ -48,7 +48,16 @@ diff --git a/Engine/Source/Runtime/Engine/Public/Materials/Material.h b/Engine/S
  
  	/** Number of customized UV inputs to display.  Unconnected customized UV inputs will just pass through the vertex UVs. */
  	UPROPERTY(EditAnywhere, Category = Material, AdvancedDisplay, meta = (ClampMin = 0))
-@@ -1309,6 +1317,7 @@ public:
+@@ -1045,6 +1053,8 @@ public:
+ 	int32 EditorYaw;
+ #endif // WITH_EDITORONLY_DATA
+ 
++	EPrimalNaniteVoxelSeparable NaniteVoxelSeparable; // [ARK]
++
+ 	/** true if this Material can be assumed Opaque when set to masked. */
+ 	UPROPERTY()
+ 	uint8 bCanMaskedBeAssumedOpaque : 1;
+@@ -1309,6 +1319,7 @@ public:
  	ENGINE_API virtual bool GetUsageByFlag(EMaterialUsage Usage) const override;
  	ENGINE_API virtual bool SetMaterialUsage(EMaterialUsage Usage) override;
  	ENGINE_API virtual FMaterialResource* AllocateResource();
@@ -56,7 +65,7 @@ diff --git a/Engine/Source/Runtime/Engine/Public/Materials/Material.h b/Engine/S
  	ENGINE_API virtual FMaterialResource* GetMaterialResource(EShaderPlatform InShaderPlatform, EMaterialQualityLevel::Type QualityLevel = EMaterialQualityLevel::Num) override;
  	ENGINE_API virtual const FMaterialResource* GetMaterialResource(EShaderPlatform InShaderPlatform, EMaterialQualityLevel::Type QualityLevel = EMaterialQualityLevel::Num) const override;
  	ENGINE_API virtual bool GetMaterialLayers(FMaterialLayersFunctions& OutLayers, TMicRecursionGuard RecursionGuard = TMicRecursionGuard()) const override;
-@@ -2215,7 +2224,23 @@ private:
+@@ -2215,7 +2226,23 @@ private:
  
  	UPROPERTY()
  	FSubstrateMaterialInput FrontMaterial_DEPRECATED;

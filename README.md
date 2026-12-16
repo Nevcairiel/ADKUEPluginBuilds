@@ -1,10 +1,10 @@
 # ARK Devkit plugin build system
 
 Builds Unreal Engine editor plugins for the ARK: Survival Ascended Devkit
-(Unreal Engine 5.8.3 licensee build, BuildId `e04993f3-df95-45c3-a80f-51a8f54516ef`)
+(Devkit `101.4.350.866339`, Unreal Engine 5.8.3 licensee build, BuildId `e04993f3-df95-45c3-a80f-51a8f54516ef`)
 from unmodified plugin sources, with plain MSVC and without the devkit's engine sources. Plugins built with it so far:
 BlueprintAssist, AutoSizeComments, GitSourceControl (Epic's Git plugin, which the devkit ships without binaries),
-ElectronicNodes, ue_mcp_bridge (1.4.14, four modules), and the UE 5.8 engine plugins ToolsetRegistry, EditorToolset,
+ElectronicNodes, ue_mcp_bridge (1.4.16, five modules), and the UE 5.8 engine plugins ToolsetRegistry, EditorToolset,
 NiagaraToolsets, UMGToolSet, SlateInspectorToolset and AnimationAssistantToolset (with JsonUtilitiesEditor, an engine
 module the devkit lacks).
 
@@ -77,7 +77,7 @@ tools get the paths from `Common.ps1` through environment variables (`Initialize
 | Vanilla UE 5.8 (source headers + prebuilt UnrealBuildTool, used as reference and for UHT) | `D:\ASA\UE_5.8` | `ARK_UE_ROOT` |
 | ARK Devkit (read only, never modified) | `D:\ASA\ARKDevkitBeta` | `ARK_DEVKIT_ROOT` |
 | Generated SDK / PDB dump cache | `<root>\SDK` / `<root>\Intermediate\PdbCache` | `ARK_SDK_ROOT` / `ARK_PDB_CACHE` |
-| Visual Studio with the devkit's exact compiler: MSVC toolset 14.50.35717 (the devkit used compiler 19.50.35739; since a Visual Studio update the folder holds 19.50.35740, x64) and Windows SDK 10.0.22621.0. Other installed versions are ignored, and the build stops if these are missing | Visual Studio via `vswhere` (newest install), versions pinned in `Common.ps1` | `ARK_MSVC_VERSION`, `ARK_WINSDK_VERSION` |
+| Visual Studio with MSVC toolset 14.50.35717 (the devkit used compiler 19.50.35740, the local toolset now contains 19.50.35741, x64) and Windows SDK 10.0.22621.0. Other installed versions are ignored, and the build stops if these are missing | Visual Studio via `vswhere` (newest install), versions pinned in `Common.ps1` | `ARK_MSVC_VERSION`, `ARK_WINSDK_VERSION` |
 | `llvm-pdbutil` (VS component *C++ Clang tools for Windows*) | VS installation, else `PATH` | `ARK_LLVM_PDBUTIL` |
 | Git for Windows (`git apply` for the header patches, bash for some tools) | `git`/`bash` on `PATH`, else `%ProgramFiles%\Git` | `ARK_BASH` |
 | .NET SDK 9 (builds `Tools\PdbLayout` on first use) | on `PATH` | |
@@ -137,13 +137,16 @@ with its own copy of that function. The devkit's version was checked against van
 so the replacement loses no ARK behaviour.
 
 ue_mcp_bridge has no stub either: copy `Plugins\ue_mcp_bridge\Build\Output\UE_MCP_Bridge` (DLLs of
-`UE_MCP_BridgeStatus`, `UE_MCP_BridgeRuntime`, `UE_MCP_Bridge` and `UE_MCP_BridgeMVVM`) to `<Devkit>\Engine\Plugins\Marketplace\UE_MCP_Bridge` and enable it with `-EnablePlugins=UE_MCP_Bridge`.
+`UE_MCP_BridgeStatus`, `UE_MCP_BridgeRuntime`, `UE_MCP_Bridge`, `UE_MCP_BridgeMVVM` and `UE_MCP_BridgeStream`)
+to `<Devkit>\Engine\Plugins\Marketplace\UE_MCP_Bridge` and enable it with `-EnablePlugins=UE_MCP_Bridge`.
 Differences from the upstream plugin, all in `Build\SourcePatches` and `Build\DefinitionOverrides.txt`:
 
 * The devkit ships the Fab plugin without binaries: the bridge is built with `WITH_FAB_PLUGIN=0` and uses its
   fallback paths instead of linking Fab.
-* ARK removed the `ECC_Camera` collision channel (see `FCollisionResponseContainer` in `Apply-ManualArkEdits.sh`);
-  the collision query test uses `ECC_Visibility` instead.
+* The devkit also lacks the Pixel Streaming 2 DLLs. `WITH_UEMCP_PIXELSTREAMING2=0` builds the upstream
+  `UE_MCP_BridgeStream` stub. Live PIE streaming is unavailable.
+* ARK has five built-in collision channels and 50 game channels. The bridge reads the DevKit's channel names
+  and uses `ECC_Visibility` (index 2) in its collision tests because ARK removed `ECC_Camera`.
 * ARK replaced `UInstancedStaticMeshComponent::RemoveInstance(int32)`; the bridge calls `RemoveInstances({ Index })`.
 
 Not differences, but worth knowing: the devkit is built without the CSV profiler (`CSV_PROFILER=0` for all plugins),
@@ -174,7 +177,8 @@ After building and testing the plugins, `.\Tools\Package-Dist.ps1` writes zips t
 | `Dist\Share` | no PDBs, for sharing | `<Name>-<BuildId8>.zip` |
 | `Dist\WithPdb` | with PDBs, for your own use: PDBs contain paths of your user profile | `<Name>-<BuildId8>-pdb.zip` |
 
-`<BuildId8>` is the start of the devkit's BuildId; a zip only works with that devkit build. There are five packages:
+`<BuildId8>` is the start of the devkit's BuildId. Devkit `101.4.350.866339` reused `e04993f3` despite ABI changes.
+Replace older packages even if their names match. There are five packages:
 AutoSizeComments, GitSourceControl, ElectronicNodes, UE_MCP_Bridge and MCP_Toolsets. MCP_Toolsets holds ToolsetRegistry,
 JsonUtilitiesEditor and the five toolsets, because the toolsets need the other two. BlueprintAssist is not packaged
 because the devkit ships it (see *Installing*). The plugins still need to be enabled after unpacking.
@@ -239,7 +243,7 @@ devkit binaries:
    `EPropertyFlags` bits (`CPF_TObjectPtr` 56→59, ...); UHT writes these as literals, so
    `Tools\Update-GeneratedCode.ps1` remaps them in the plugin's generated code.
 
-Notable ARK changes reproduced in `ArkPatches` (262 headers):
+Notable ARK changes reproduced in `ArkPatches` (275 headers):
 
 * `SWidget`: 10 new members (highlighting, UMG back pointer, sounds) and 5 new virtual functions, two of them in the
   middle of the vtable (`IsObjectWidget`, `GetObjectWidget`) – every Slate widget's vtable is shifted.

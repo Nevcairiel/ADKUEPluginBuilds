@@ -159,11 +159,18 @@ sealed class TypeDb
                 var tool = PdbUtil;
                 Console.WriteLine($"[PdbLayout] dumping {path} ...");
                 var psi = new ProcessStartInfo(tool, $"dump --types \"{path}\"") { RedirectStandardOutput = true, UseShellExecute = false };
-                using var p = Process.Start(psi);
-                using (var o = File.Create(dump + ".tmp")) p.StandardOutput.BaseStream.CopyTo(o);
-                p.WaitForExit();
-                if (p.ExitCode != 0) throw new Exception($"llvm-pdbutil failed on {path}");
-                File.Move(dump + ".tmp", dump, true);
+                // The ABI audit and shipped-plugin comparison can request the same new PDB concurrently.
+                var temp = dump + $".{Guid.NewGuid():N}.tmp";
+                try
+                {
+                    using var p = Process.Start(psi);
+                    using (var o = File.Create(temp)) p.StandardOutput.BaseStream.CopyTo(o);
+                    p.WaitForExit();
+                    if (p.ExitCode != 0) throw new Exception($"llvm-pdbutil failed on {path}");
+                    try { File.Move(temp, dump); }
+                    catch (IOException) when (File.Exists(dump)) { /* Another process published its complete dump. */ }
+                }
+                finally { File.Delete(temp); }
             }
         }
         return new TypeDb(dump);

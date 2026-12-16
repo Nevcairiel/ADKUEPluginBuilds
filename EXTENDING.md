@@ -146,7 +146,8 @@ order to a copy of the sources in `Build\Intermediate\Source` and compiles that 
 whenever a patch or a source file changes. Mark each change with `[ARK]` and the reason.
 
 Definitions that UBT derives from the vanilla engine but that must differ in the devkit (ue_mcp_bridge:
-`WITH_FAB_PLUGIN=0`, because the devkit has no Fab binaries) go to `Plugins\<Folder>\Build\DefinitionOverrides.txt`
+`WITH_FAB_PLUGIN=0` and `WITH_UEMCP_PIXELSTREAMING2=0` because both plugins lack devkit binaries) go to
+`Plugins\<Folder>\Build\DefinitionOverrides.txt`
 (`NAME=VALUE` per line); rerun `Capture-UbtBaseline.ps1` after changing it.
 
 ThirdParty libraries that UBT links (earlier ue_mcp_bridge versions: ICU) are captured to `ThirdPartyLibs.txt` and linked from the
@@ -198,11 +199,12 @@ that has PDBs there, or remove the others first.
 Copy `Plugins\<Folder>\Build\Output\<Plugin>\Binaries` into the plugin folder below `<Devkit>\Engine\Plugins\...` (or a project
 `Plugins` folder) and enable the plugin (`-EnablePlugins=<Plugin>` on the command line or the Plugins window).
 The `.modules` file must carry the devkit's BuildId (taken from `Engine\Binaries\Win64\ShooterGameEditor.modules`
-automatically); after a devkit update the plugin must be rebuilt (new BuildId, possibly new ABI, see 2.10).
+automatically). Rebuild after a devkit update even when the BuildId stays the same (see 2.10).
 
 ### 2.10 After a devkit update
 
-An update changes the BuildId of every module, so all plugins must be rebuilt even if no type changed.
+Check the installed devkit version and binaries even when the BuildId matches. Devkit `101.4.350.866339`
+reused `e04993f3` while changing class layouts, virtual functions and enum values. Rebuild all plugins.
 
 0. Check the devkit's compiler: `llvm-pdbutil dump --symbols --modi=0 <devkit>.pdb` shows it in `S_COMPILE3`, and
    `llvm-pdbutil dump --ids` the toolset path. If it changed, install it and update `$MsvcToolset` and `$WinSdkKit` in
@@ -224,8 +226,8 @@ An update changes the BuildId of every module, so all plugins must be rebuilt ev
 6. All plugins pass the three tests: `Export-ArkPatches.ps1`, then `.\New-ArkSdk.ps1 -Clean` and rebuild everything to
    prove that vanilla + patches reproduces the result, then `Repatch-ArkSdk.ps1 -SaveBaseline` (2.7).
 7. Compare with ARK's BlueprintAssist (4.4). New entries in `functions-real.txt` point at inline changes of the update.
-8. Package the new builds with `Tools\Package-Dist.ps1` (README, *Distribution*): the old zips only work with the old
-   BuildId. A new plugin also needs an entry in the script's tables.
+8. Package the new builds with `Tools\Package-Dist.ps1` (README, *Distribution*). A reused BuildId means
+   the new zips can have the same filenames as incompatible older ones. A new plugin also needs an entry in the script's tables.
 
 **The vanilla engine can move ahead of the devkit.** An Epic hotfix replaces headers in `D:\ASA\UE_5.8`, and the old
 version cannot be installed again. `SDK\` is unaffected until `New-ArkSdk.ps1 -Clean` copies the new headers, so compare
@@ -339,18 +341,18 @@ the same instructions from the same source, so a match confirms the wording, not
 tries. `return SomeBaseClass && ...` matched its shape, and removing `UE_ASSUME(ThisClass)` as well removed 94 of the
 remaining differences.
 
-Known differences that remain for BlueprintAssist (169 of 16,329 compared functions, 2026-11-18). With the devkit's
-exact compiler 19.50.35739 it was 33 (2026-11-12). Compiler 19.50.35740 adds 136 with the same sources and headers
-(20 differ only in register names, the rest by a few instructions); the 33 are among the 169, and `CSV_PROFILER` 0 or
-1 gives the same 169. A new entry beyond these 169 still points at an inline change. The 33:
-* `FBACommandsImpl::RegisterCommands`: ARK edited `BlueprintAssistCommands.cpp`, the only plugin source that differs.
+For devkit `101.4.350.866339` the comparison found 32 differences in 16,329 functions (2026-12-16).
+The previous local build with the devkit's compiler 19.50.35740 and the rebuilt plugin with 19.50.35741
+produced the same list. Check new entries for inline changes. Known differences include the following.
+
+* ARK edited `FBACommandsImpl::RegisterCommands` in `BlueprintAssistCommands.cpp`, the only plugin source that differs.
 * `StaticStruct`, `__DefaultConstructor` and `__VTableCtorCaller` of its reflected types are inlined differently.
-* `FArguments` constructors: the documented initializers of members the devkit leaves uninitialized.
-* The shipped DLL has 24 additional exports, from 12 `TSharedFromThis::AsSharedPtr` instantiations: an inline ARK
+* Some `FArguments` constructors initialize members that the devkit leaves uninitialized.
+* The shipped DLL has 24 additional exports from 12 `TSharedFromThis::AsSharedPtr` instantiations, an inline ARK
   addition without ABI impact. It does not import `EKeys::Tilde`, which ours does.
-* Not analysed yet: about a dozen JSON reader/writer/serializer and property functions (`ShouldSkipProperty`,
-  `AttachPropertyNamesToValue`, `SetPinDefaultValue`, `RefreshPropertyTree`) and two switch functions
-  (`GraphTypeToString`, `EHttpResponseCodes::GetDescription`, probably jump table layout).
+* Differences still to investigate include JSON reader/writer/serializer and property functions (`ShouldSkipProperty`,
+  `AttachPropertyNamesToValue`, `SetPinDefaultValue`, `RefreshPropertyTree`), `UBAGraphSchema::CanConnectPins`
+  and `EHttpResponseCodes::GetDescription`.
 
 ---
 

@@ -1,0 +1,11 @@
+diff --git a/Engine/Source/Runtime/Engine/Public/MeshMerge/MeshApproximationSettings.h b/Engine/Source/Runtime/Engine/Public/MeshMerge/MeshApproximationSettings.h
+--- a/Engine/Source/Runtime/Engine/Public/MeshMerge/MeshApproximationSettings.h
++++ b/Engine/Source/Runtime/Engine/Public/MeshMerge/MeshApproximationSettings.h
+@@ -111,6 +111,7 @@ struct FMeshApproximationSettings
+ 	/** Distance in Meters to expand/contract to fill gaps */
+ 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = ShapeSettings, meta = (DisplayName = "Gap Filling Distance (meters)", ClampMin = "0.001", EditCondition = "bFillGaps"))
+ 	float GapDistance = 0.1f;
++	bool bRemoveEnclosedCavities = false; // [ARK]
+ 
+ 
+ 	//

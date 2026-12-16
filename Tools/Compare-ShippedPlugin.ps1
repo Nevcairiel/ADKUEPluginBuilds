@@ -136,7 +136,9 @@ foreach ($module in $ModuleNames) {
     Write-Host '--- layouts'
     $audit = Join-Path $dir 'audit.txt'
     & $tool audit "$ours.pdb" $audit "$theirs.pdb" --renames (Join-Path $SharedConfigDir 'AbiRenames.txt') | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "PdbLayout audit failed for $ModuleName" }
     $relevant = Invoke-Bash 'filter-audit.sh' ($audit.Replace('\', '/'))
+    if ($LASTEXITCODE -ne 0) { throw "Filtering the ABI audit failed for $ModuleName" }
     Set-Content (Join-Path $dir 'audit-relevant.txt') $relevant
     $excluded = Get-Content (Join-Path $SharedConfigDir 'AbiExclusions.txt') | ForEach-Object { $_.Split('#')[0].Trim() } | Where-Object { $_ }
     $types = @($relevant | Where-Object { $_ -match '^\[[^\]]*\] \w+ (.*): sizeof' } | ForEach-Object { $Matches[1] })

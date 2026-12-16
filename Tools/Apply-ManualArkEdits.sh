@@ -15,7 +15,6 @@ ins() { # file, regex of anchor line, text inserted after it (line ending copied
   perl -0777 -pi -e 'BEGIN{$re=shift; $add=shift} s/^((?:$re)[^\n]*?)(\r?\n)/$1$2$add$2/m or die "anchor not found\n"' "$2" "$3" "$1"; }
 
 ins CoreUObject/Public/UObject/Script.h '	EX_FieldPathConst		= 0x6D,' '	EX_StringLocConst		= 0x6E, // [ARK]'
-ins Engine/Classes/Engine/EngineBaseTypes.h '	VMI_StreamingMeshLODResidency = 48' '	VMI_GrassSliceColoration = 49 UMETA(DisplayName = "Grass Slice Coloration"), // [ARK]'
 ins Engine/Classes/Engine/EngineTypes.h '\tSnapToTarget,' '	KeepWorldLegacy, // [ARK]'
 grep -q LocalControlTickPoseAndRefreshBones Engine/Classes/Components/SkinnedMeshComponent.h || \
   perl -0777 -pi -e 's/(enum class EVisibilityBasedAnimTickOption : uint8(\r?\n)\{\r?\n)/$1\tLocalControlTickPoseAndRefreshBones, \/\/ [ARK]$2/ or die "EVisibilityBasedAnimTickOption\n"' Engine/Classes/Components/SkinnedMeshComponent.h
@@ -158,7 +157,9 @@ sub $C 'ENGINE_API virtual bool Primal_IsComponent\(\) const;' '"virtual bool Pr
 # ARK virtuals defined in ARK's headers (COMDAT copies in ShooterGameEditor-Engine.dll, -RHI.dll, -D3D12RHI.dll);
 # GetJumpZVelocity reads JumpZVelocity at +0x220
 body Engine/Classes/GameFramework/GameModeBase.h 'virtual bool RequireWelcomeBeforeJoin(UNetConnection*)' '{ return false; }'
-body Engine/Classes/GameFramework/CharacterMovementComponent.h 'virtual float GetJumpZVelocity() const' '{ return JumpZVelocity; }'
+body Engine/Classes/GameFramework/CharacterMovementComponent.h 'virtual float GetJumpZVelocity(bool) const' '{ return JumpZVelocity; }'
+body Engine/Classes/GameFramework/CharacterMovementComponent.h 'virtual bool SmoothBasedProxyReplicatedMove(const UObject*, FName, const FTransform&, bool, FVector&, FRotator&)' '{ return false; }'
+body Engine/Public/WorldPartition/WorldPartitionRuntimeHash.h 'virtual void GetDedicatedServerRuntimeGrids(TArray<FDedicatedServerRuntimeGrid>&) const' '{}'
 body RHI/Public/DynamicRHI.h 'virtual bool RHIAddPrimalProducerProgressPrerequisite(UE::Tasks::FTaskEvent&)' '{ return false; }'
 body RHI/Public/RHIResources.h 'virtual void PrimalPrepareForRelease()' '{}'
 body RHI/Public/RHIResources.h 'virtual bool HasPrimalCadenceControl() const' '{ return false; }'
@@ -186,6 +187,8 @@ sub Engine/Classes/GameFramework/Character.h 'inline const FBasedMovementInfo& G
 #    ARK has no private SetVisibility(bool, EVisibilityPropagation), its public one calls the ARK virtual
 #    InternalSetVisibility(bNew, Propagate|DirtyOnly, bool)
 #  - UAnimInstance::Montage_IsPlaying: the float is ignored when 0
+#  - Montage_Play and RegisterAllComponentTickFunctions pass false for their extra flags in ordinary Engine.dll
+#    calls. Parameter names come from execMontage_Play and RegisterAllComponentTickFunctions in Engine.pdb.
 #  - UProgressBar::SetPercent: the int is stored in the ARK member CurrentInterpolationKey
 SC=Engine/Classes/Components/SceneComponent.h
 sub $SC 'ENGINE_API void SetVisibility\(bool bNewVisibility, EVisibilityPropagation PropagateToChildren\);' '"void SetVisibility(bool bNewVisibility, EVisibilityPropagation PropagateToChildren, bool bArkUnknown = false) { InternalSetVisibility(bNewVisibility, PropagateToChildren, bArkUnknown); } // [ARK] not exported: calls InternalSetVisibility"' '[ARK] not exported: calls InternalSetVisibility'
@@ -197,6 +200,8 @@ sub Core/Public/Misc/ConfigCacheIni.h 'CORE_API bool Flush\(bool bRemoveFromCach
 sub Engine/Classes/Kismet/KismetRenderingLibrary.h '(CreateRenderTarget2D\([^;]*bool bSupportUAVs = false)\);' '"$1, bool bArkUnknown = false); // [ARK] bool (name assumed)"' 'bSupportUAVs = false, bool bArkUnknown = false); // [ARK]'
 sub Landscape/Classes/LandscapeInfo.h 'LANDSCAPE_API void FixupProxiesTransform\(bool bDirty = false\);' '"LANDSCAPE_API void FixupProxiesTransform(bool bDirty = false, bool bArkUnknown = false); // [ARK] bool (name assumed)"' 'FixupProxiesTransform(bool bDirty = false, bool bArkUnknown = false)'
 sub Engine/Classes/Animation/AnimInstance.h 'ENGINE_API bool Montage_IsPlaying\(const UAnimMontage\* Montage\) const;' '"ENGINE_API bool Montage_IsPlaying(const UAnimMontage* Montage, float ArkUnknown = 0.f) const; // [ARK] float, ignored when 0 (name assumed)"' 'float ArkUnknown = 0.f) const; // [ARK]'
+sub Engine/Classes/Animation/AnimInstance.h '(ENGINE_API float Montage_Play\([^;]*bool bStopAllMontages = true)\);' '"$1, bool bPauseOnFinish = false); // [ARK]"' 'bool bPauseOnFinish = false); // [ARK]'
+sub Engine/Classes/Components/ActorComponent.h 'RegisterAllComponentTickFunctions\(bool bRegister\);' '"RegisterAllComponentTickFunctions(bool bRegister, bool bSaveAndRestoreComponentTickState = false); // [ARK]"' 'RegisterAllComponentTickFunctions(bool bRegister, bool bSaveAndRestoreComponentTickState = false); // [ARK]'
 sub UMG/Public/Components/ProgressBar.h 'FieldNotify, Getter, Setter, BlueprintSetter="SetPercent",' '"FieldNotify, Getter, /* [ARK] SetPercent has two parameters: no Setter */"' '[ARK] SetPercent has two parameters'
 sub UMG/Public/Components/ProgressBar.h 'UMG_API void SetPercent\(float InPercent\);' '"UMG_API void SetPercent(float InPercent, int32 InterpolationKey = 0); // [ARK] stored in CurrentInterpolationKey (name assumed)"' 'int32 InterpolationKey = 0); // [ARK]'
 # FRayTracingGeometry is excluded (Config\AbiExclusions.txt: ARK shrank it to 0x60 bytes and removed members its

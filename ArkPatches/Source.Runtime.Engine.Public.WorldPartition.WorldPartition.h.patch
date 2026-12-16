@@ -1,15 +1,24 @@
 diff --git a/Engine/Source/Runtime/Engine/Public/WorldPartition/WorldPartition.h b/Engine/Source/Runtime/Engine/Public/WorldPartition/WorldPartition.h
 --- a/Engine/Source/Runtime/Engine/Public/WorldPartition/WorldPartition.h
 +++ b/Engine/Source/Runtime/Engine/Public/WorldPartition/WorldPartition.h
-@@ -610,6 +610,7 @@ private:
+@@ -564,6 +564,7 @@ public:
+ 
+ 	UPROPERTY(EditAnywhere, Category = WorldPartitionSetup, AdvancedDisplay, meta = (EditConditionHides, EditCondition = "bEnableStreaming", HideEditConditionToggle))
+ 	EWorldPartitionServerStreamingOutMode ServerStreamingOutMode;
++	int32 DedicatedServerStreamingExtraRadius; // [ARK]
+ 
+ private:
+ 	UPROPERTY(EditAnywhere, Category = WorldPartitionSetup, AdvancedDisplay)
+@@ -610,6 +611,8 @@ private:
  	// Default HLOD layer
  	UPROPERTY(EditAnywhere, Category = WorldPartitionSetup, meta = (DisplayName = "Default HLOD Layer", EditCondition="bEnableStreaming", EditConditionHides, HideEditConditionToggle))
  	TObjectPtr<class UHLODLayer> DefaultHLODLayer;
 +	TObjectPtr<UHLODLayer> DefaultFoliageHLODLayer; // [ARK]
++	FName DefaultFoliageRuntimeGrid; // [ARK]
  
  	TArray<FWorldPartitionReference> LoadedSubobjects;
  
-@@ -636,6 +637,9 @@ private:
+@@ -636,6 +639,9 @@ private:
  	private:
  		TSet<TPair<TWeakObjectPtr<AActor>, FWorldPartitionReference>> NonDirtyActors;
  		bool bIsNonDirtyTrackingDisabled = false;
@@ -19,7 +28,7 @@ diff --git a/Engine/Source/Runtime/Engine/Public/WorldPartition/WorldPartition.h
  	};
  
  	TUniquePtr<FWorldPartitionExternalDirtyActorsTracker> ExternalDirtyActorsTracker;
-@@ -819,6 +823,15 @@ private:
+@@ -819,6 +825,15 @@ private:
  	ENGINE_API void GetOnScreenMessages(FCoreDelegates::FSeverityMessageMap& OutMessages);
  #endif
  	class AWorldPartitionReplay* Replay;

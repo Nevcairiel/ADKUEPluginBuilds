@@ -18,6 +18,15 @@ diff --git a/Engine/Source/Runtime/Engine/Classes/Animation/AnimInstance.h b/Eng
  	UFUNCTION(BlueprintCallable, Category = "Animation") 
  	ENGINE_API virtual APawn* TryGetPawnOwner() const;
  
+@@ -623,7 +626,7 @@ public:
+ public:
+ 	/** Plays an animation montage. Returns the length of the animation montage in seconds. Returns 0.f if failed to play. */
+ 	UFUNCTION(BlueprintCallable, Category = "Animation|Montage")
+-	ENGINE_API float Montage_Play(UAnimMontage* MontageToPlay, float InPlayRate = 1.f, EMontagePlayReturnType ReturnValueType = EMontagePlayReturnType::MontageLength, float InTimeToStartMontageAt=0.f, bool bStopAllMontages = true);
++	ENGINE_API float Montage_Play(UAnimMontage* MontageToPlay, float InPlayRate = 1.f, EMontagePlayReturnType ReturnValueType = EMontagePlayReturnType::MontageLength, float InTimeToStartMontageAt=0.f, bool bStopAllMontages = true, bool bPauseOnFinish = false); // [ARK]
+ 
+ 	/** Plays an animation montage. Same as Montage_Play, but you can specify an AlphaBlend for Blend In settings. */
+ 	UFUNCTION(BlueprintCallable, Category = "Animation|Montage")
 @@ -689,7 +692,7 @@ public:
  	/** Returns true if the animation montage is currently active and playing. 
  	If reference is NULL, it will return true is ANY montage is currently active and playing. */

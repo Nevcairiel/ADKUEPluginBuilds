@@ -1,7 +1,15 @@
 diff --git a/Engine/Source/Runtime/Engine/Classes/Components/RuntimeVirtualTextureComponent.h b/Engine/Source/Runtime/Engine/Classes/Components/RuntimeVirtualTextureComponent.h
 --- a/Engine/Source/Runtime/Engine/Classes/Components/RuntimeVirtualTextureComponent.h
 +++ b/Engine/Source/Runtime/Engine/Classes/Components/RuntimeVirtualTextureComponent.h
-@@ -153,6 +153,15 @@ protected:
+@@ -71,6 +71,7 @@ protected:
+ 	/** Group index of the scalability settings to use for the virtual texture. */
+ 	UPROPERTY(EditAnywhere, AdvancedDisplay, Category = RuntimeVirtualTexture, meta = (UIMin = "0", UIMax = "2", EditCondition = bEnableScalability))
+ 	uint32 ScalabilityGroup = 0;
++	int32 TileCountBias = 0; // [ARK]
+ 
+ 	/** Enable the virtual texture only when Nanite is enabled. Can be used for a Displacement virtual texture with Nanite tessellation. */
+ 	UPROPERTY(EditAnywhere, AdvancedDisplay, Category = RuntimeVirtualTexture)
+@@ -153,6 +154,15 @@ protected:
  
  	/** A fence to track render thread has finished with StreamingTexture data before destroy. */
  	FRenderCommandFence DestroyFence;
@@ -17,7 +25,7 @@ diff --git a/Engine/Source/Runtime/Engine/Classes/Components/RuntimeVirtualTextu
  
  public:
  	/**
-@@ -294,6 +303,9 @@ protected:
+@@ -294,6 +304,9 @@ protected:
  public:
  	/** Scene proxy object. Managed by the scene but stored here. */
  	class FRuntimeVirtualTextureSceneProxy* SceneProxy;

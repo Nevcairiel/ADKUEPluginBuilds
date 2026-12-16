@@ -107,6 +107,15 @@ diff --git a/Engine/Source/Runtime/Engine/Classes/Components/ActorComponent.h b/
  
  public:
  
+@@ -963,7 +1011,7 @@ public:
+ 	 * Do not override this function or make it virtual
+ 	 * @param bRegister - true to register, false, to unregister
+ 	 */
+-	ENGINE_API void RegisterAllComponentTickFunctions(bool bRegister);
++	ENGINE_API void RegisterAllComponentTickFunctions(bool bRegister, bool bSaveAndRestoreComponentTickState = false); // [ARK]
+ 
+ 	/**
+ 	 * Function called every frame on this ActorComponent. Override this function to implement custom logic to be executed every frame.
 @@ -1012,6 +1060,9 @@ public:
  	 */
  	UFUNCTION(BlueprintCallable, Category="Components|Tick")

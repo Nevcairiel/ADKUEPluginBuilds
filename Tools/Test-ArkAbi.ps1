@@ -40,7 +40,9 @@ foreach ($module in $ModuleNames) {
     } else {
         $audit = Join-Path $IntDir "abi-audit$suffix.txt"
         & $tool audit $pdb $audit @arkPdbs --renames (Join-Path $SharedConfigDir 'AbiRenames.txt')
+        if ($LASTEXITCODE -ne 0) { throw "PdbLayout audit failed for $ModuleName" }
         $relevant = Invoke-Bash 'filter-audit.sh' ($audit.Replace('\', '/'))
+        if ($LASTEXITCODE -ne 0) { throw "Filtering the ABI audit failed for $ModuleName" }
         Set-Content (Join-Path $IntDir "abi-relevant$suffix.txt") $relevant
         $types = $relevant | Where-Object { $_ -match '^\[[^\]]*\] \w+ (.*): sizeof' } | ForEach-Object { $Matches[1] }
         $open = @($types | Where-Object { $_ -notin $excluded })

@@ -1,0 +1,11 @@
+diff --git a/Engine/Source/Runtime/Engine/Public/ActiveSound.h b/Engine/Source/Runtime/Engine/Public/ActiveSound.h
+--- a/Engine/Source/Runtime/Engine/Public/ActiveSound.h
++++ b/Engine/Source/Runtime/Engine/Public/ActiveSound.h
+@@ -566,6 +566,7 @@ public:
+ 
+ 	/** If this is true the active sound uses the overridden struct of the sound not the attenuation settings asset. */
+ 	uint8 bIsAttenuationSettingsOverridden : 1;
++	uint8 bSuppressSubmix : 1; // [ARK]
+ 
+ 	uint8 UserIndex;
+ 

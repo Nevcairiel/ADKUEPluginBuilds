@@ -91,7 +91,7 @@ diff --git a/Engine/Source/Runtime/Engine/Classes/Components/SkeletalMeshCompone
  #endif
  
  	/*
-@@ -2960,6 +2986,345 @@ private:
+@@ -2960,6 +2986,347 @@ private:
  	TArray<FBodyInstance*> AsyncDestroyPhysicsStatePayload;
  	TArray<FConstraintInstance*> AsyncDestroyConstraintsPayload;
  	FPhysicsAggregateHandle AggregatePayload;
@@ -433,11 +433,13 @@ diff --git a/Engine/Source/Runtime/Engine/Classes/Components/SkeletalMeshCompone
 +private:
 +public:
 +	TArray<FTransform> ForcedBlueprintBlendCachedBones; // [ARK]
++	TArray<FName> PassThroughBodyBones; // [ARK]
++	TArray<TEnumAsByte<ECollisionChannel>> PassThroughBodyChannels; // [ARK]
 +private:
  
  public:
  	ENGINE_API void ConditionallyDispatchQueuedAnimEvents();
-@@ -2975,6 +3340,33 @@ public:
+@@ -2975,6 +3342,33 @@ public:
  
  private:
  	bool bBoneTransformsInitialized = false;

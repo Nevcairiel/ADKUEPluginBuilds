@@ -28,7 +28,7 @@ diff --git a/Engine/Source/Runtime/Landscape/Classes/LandscapeProxy.h b/Engine/S
  
  		FGrassCompKey()
  			: SqrtSubsections(0)
-@@ -947,6 +952,15 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
+@@ -947,6 +952,17 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
  #if WITH_EDITORONLY_DATA
  	UPROPERTY(EditAnywhere, Category=Landscape, meta = (LandscapeOverridable))
  	int32 MaxPaintedLayersPerComponent; // 0 = disabled
@@ -39,12 +39,14 @@ diff --git a/Engine/Source/Runtime/Landscape/Classes/LandscapeProxy.h b/Engine/S
 +	bool bPerSliceCompression; // [ARK]
 +	bool bPerSliceRuntimeGrassComponents; // [ARK]
 +	bool bIgnoreGrassZBounds; // [ARK]
++	bool bAlwaysBakeGrassHeight; // [ARK]
 +	bool bRestrictStaticMeshGrassTypes; // [ARK]
 +	bool bIncludeWPOInGrassHeight; // [ARK]
++	bool bCorrectGrassDensity; // [ARK]
  #endif // WITH_EDITORONLY_DATA
  
  	/** Flag whether or not this Landscape's surface can be used for culling hidden triangles **/
-@@ -961,6 +975,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
+@@ -961,6 +977,7 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
  	/** Specify the texture size to use for the HLOD mesh if HLODTextureSizePolicy is set to SpecificSize. Specifying an HLOD Material Override will disable this option as no texture will be baked. */
  	UPROPERTY(EditAnywhere, Category = HLOD, meta = (DisplayName = "HLOD Texture Size", LandscapeOverridable, EditCondition = "HLODMaterialOverride == nullptr && HLODTextureSizePolicy == ELandscapeHLODTextureSizePolicy::SpecificSize", ClampMin = "16", ClampMax = "8192"))
  	int32 HLODTextureSize;
@@ -52,7 +54,7 @@ diff --git a/Engine/Source/Runtime/Landscape/Classes/LandscapeProxy.h b/Engine/S
  
  	/** Specify a custom HLOD material to apply to the HLOD mesh. Specifying an HLOD Material Override will result in no texture being baked for the HLOD mesh. */
  	UPROPERTY(EditAnywhere, Category = HLOD, meta = (DisplayName = "HLOD Material Override", LandscapeOverridable))
-@@ -973,6 +988,10 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
+@@ -973,6 +990,10 @@ PRAGMA_ENABLE_DEPRECATION_WARNINGS
  	/** Specify which LOD to use for the HLOD mesh if HLODMeshSourceLODPolicy is set to SpecificLOD. */
  	UPROPERTY(EditAnywhere, Category = HLOD, meta = (DisplayName = "HLOD Mesh Source LOD", LandscapeOverridable, EditCondition = "HLODMeshSourceLODPolicy == ELandscapeHLODMeshSourceLODPolicy::SpecificLOD", ClampMin = "0"))
  	int32 HLODMeshSourceLOD;
@@ -63,7 +65,7 @@ diff --git a/Engine/Source/Runtime/Landscape/Classes/LandscapeProxy.h b/Engine/S
  #endif
  
  	UE_DEPRECATED(5.7, "Non-edit layer landscapes are deprecated, all landscapes use the edit layer system now.")
-@@ -1681,6 +1700,9 @@ private:
+@@ -1681,6 +1702,9 @@ private:
  	
  	UPROPERTY(Category = "Target Layers", VisibleAnywhere, meta = (NoResetToDefault, LandscapeInherited) )
  	TMap<FName, FLandscapeTargetLayerSettings> TargetLayers;
